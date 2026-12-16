@@ -201,8 +201,7 @@ score = 100 - 0.35 x price penalty - 0.30 x urgency penalty - 0.35 x quality pen
 - **Critical-claim limit.** A disease cure, extreme weight loss, a body change on a fixed timetable, or assured
   investment returns limits the score to **45**. Two or more kinds limit it to **25**. Without this, the 35% weight would
   leave a miracle-cure ad at "Medium". The report shows this as a separate line in the calculation.
-- AI findings are worth at most 45, 25 or 10 points, at most 50 per category. The AI can add concerns but cannot remove
-  a rule finding or raise the score.
+- AI findings are worth 70 (high), 45 (medium), or 20 (needs verification) points, capped at 100 per category. AI can add concerns and materially lower the score, but it cannot remove a rule finding or raise the score.
 
 | Score | Result |
 |---|---|

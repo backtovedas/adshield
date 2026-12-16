@@ -69,7 +69,11 @@ def test_ai_adds_real_quotes_discards_invented_ones_and_cannot_raise_the_score()
     assert counts == {"added": 1, "enriched": 0, "discarded": 1}
     added = next(f for f in merged if f.source == "ai")
     assert added.phrase == "ends insomnia for everyone"
-    assert compute_score(merged).trust_score < compute_score(detect(AD).findings).trust_score
+    assert added.points == 70
+    merged_score = compute_score(merged).trust_score
+    rules_score = compute_score(detect(AD).findings).trust_score
+    assert merged_score < rules_score
+    assert (rules_score - merged_score) >= 20
 
 
 @pytest.mark.parametrize("handler", [
@@ -80,6 +84,21 @@ def test_ai_adds_real_quotes_discards_invented_ones_and_cannot_raise_the_score()
 def test_bad_answers_raise_ai_error(handler):
     with pytest.raises(AIError):
         asyncio.run(provider(handler).analyze_text(AD))
+
+
+def test_ai_has_material_score_impact():
+    text = "Amazing product for everyone."
+    analysis = asyncio.run(provider(reply(json.dumps({
+        "findings": [ai_item("Amazing product for everyone")],
+        "summary": "Broad claim.", "visual_observations": [], "extracted_text": ""
+    }))).analyze_text(text))
+    merged, counts = merge_ai_findings(text, [], analysis)
+    assert counts["added"] == 1
+    score = compute_score(merged)
+    # One high AI finding should now materially affect the score (35% quality weight * 70 points = 24.5 deduction).
+    assert merged[0].points == 70
+    assert score.trust_score == 76
+    assert score.risk_level == "medium" 
 
 
 def test_api_uses_ai_when_available(client, monkeypatch):
