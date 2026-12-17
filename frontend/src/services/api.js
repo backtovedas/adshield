@@ -38,12 +38,15 @@ export const api = {
     form.append('inspect_link_content', inspectLinkContent)
     return request('/api/audit/image', { method: 'POST', body: form })
   },
-  checkLink: (url, inspectContent = false) =>
-    request('/api/links/check', {
+  checkLink: (url, opts = {}) => {
+    const o = typeof opts === 'boolean' ? { inspectContent: opts } : opts
+    const { inspectContent = false, useAi = false } = o
+    return request('/api/links/check', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ url, inspect_content: inspectContent }),
-    }),
+      body: JSON.stringify({ url, inspect_content: inspectContent, use_ai: useAi }),
+    })
+  },
   history: ({ limit = 10, offset = 0, risk } = {}) =>
     request(`/api/audit/history?limit=${limit}&offset=${offset}${risk ? `&risk=${risk}` : ''}`),
   audit: (id) => request(`/api/audit/${encodeURIComponent(id)}`),

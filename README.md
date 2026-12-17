@@ -251,6 +251,7 @@ Interactive docs are at **http://localhost:8000/docs** while the server runs.
 |---|---|---|
 | POST | `/api/audit/text` | Audit pasted text. Body: `{"text": "...", "use_ai": false}` |
 | POST | `/api/audit/image` | Audit an image. Form fields: `file`, `use_ai`, `use_vision` |
+| POST | `/api/links/check` | Check a suspicious link. Body: `{"url":"...", "inspect_content": false, "use_ai": false}` |
 | GET | `/api/audit/history` | Past audits. Query: `limit` (1 to 100), `offset`, `risk` |
 | GET | `/api/audit/{audit_id}` | One full report |
 | GET | `/api/audit/{audit_id}/image` | The stored image of an image audit |

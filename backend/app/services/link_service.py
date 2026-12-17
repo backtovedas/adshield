@@ -7,7 +7,9 @@ from datetime import datetime, timezone
 from app.config import get_settings
 from app.engines.link_analyzer import check_link_local, finding_for_link
 from app.schemas.audit import Finding, LinkCheck, LinkSignal
-from app.services.link_inspector import inspect_link
+from app.services import ai
+from app.services.ai.base import AIError
+from app.services.link_inspector import _validated_url, inspect_link
 from app.services.link_intel import get_link_intel_provider
 
 
@@ -69,7 +71,7 @@ def signals_have_only_safe(signals: list[LinkSignal]) -> bool:
     return bool(signals) and all(s.source == "google_safe_browsing" and "No Safe Browsing match" in s.label for s in signals)
 
 
-async def check_url(url: str, *, inspect_content: bool = False) -> LinkCheck:
+async def check_url(url: str, *, inspect_content: bool = False, use_ai: bool = False) -> LinkCheck:
     local = check_link_local(url)
     settings = get_settings()
     timeout = settings.link_check_timeout_seconds
@@ -96,6 +98,38 @@ async def check_url(url: str, *, inspect_content: bool = False) -> LinkCheck:
             intel_signals.append(LinkSignal(label="Reputation check error", detail=str(e)[:160], severity="verify", source="link_intel"))
 
     merged = _merge_check(local, remote, intel_signals)
+
+    if use_ai:
+        ai_provider = ai.get_ai_provider()
+        if ai_provider is None:
+            merged.signals.append(LinkSignal(label="AI URL context unavailable", detail="No Gemini API key/provider configured.", severity="verify", source="gemini_url_context"))
+        else:
+            try:
+                # Reuse SSRF guard before sending URL to Gemini.
+                await _validated_url(merged.normalized_url)
+                evidence = {
+                    "url": merged.url,
+                    "normalized_url": merged.normalized_url,
+                    "final_url": merged.final_url,
+                    "domain": merged.domain,
+                    "http_status": merged.http_status,
+                    "redirect_chain": merged.redirect_chain[:5],
+                    "signals": [s.model_dump() for s in merged.signals[:12]],
+                    "content_inspection": merged.content_inspection.model_dump() if merged.content_inspection else None,
+                }
+                analysis = await ai_provider.analyze_link(merged.normalized_url, evidence)
+                for s in analysis.signals[:8]:
+                    merged.signals.append(LinkSignal(label=s.label, detail=s.detail, severity=s.severity, source="gemini_url_context"))
+                if analysis.summary:
+                    merged.summary = f"{merged.summary} AI URL-context note: {analysis.summary}"[:1000]
+                if analysis.verdict == "suspicious":
+                    merged.verdict = "suspicious"
+                    merged.title = "Suspicious link signals"
+            except AIError as e:
+                merged.signals.append(LinkSignal(label="AI URL context check failed", detail=str(e)[:200], severity="verify", source="gemini_url_context"))
+            except Exception as e:
+                merged.signals.append(LinkSignal(label="AI URL context check failed", detail=f"{type(e).__name__}: {str(e)[:160]}", severity="verify", source="gemini_url_context"))
+
     return merged
 
 

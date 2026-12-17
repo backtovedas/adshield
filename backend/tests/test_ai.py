@@ -11,6 +11,7 @@ from app.services import ai
 from app.services.ai.base import AIError
 from app.services.ai.gemini import GeminiProvider
 from app.services.ai.merge import merge_ai_findings
+from app.services.link_service import check_url
 
 AD = "Hurry! Our pillow ends insomnia for everyone."
 
@@ -113,3 +114,64 @@ def test_api_falls_back_when_ai_fails(client, monkeypatch):
     body = client.post("/api/audit/text", json={"text": AD, "use_ai": True}).json()
     assert body["ai"]["used"] is False and "rule-based" in body["ai"]["message"]
     assert body["findings"]
+
+
+LINK_GOOD = json.dumps({
+    "verdict": "suspicious",
+    "confidence": "high",
+    "summary": "Page asks for OTP and impersonates a bank login.",
+    "signals": [
+        {"label": "OTP request", "detail": "Page asks user to enter OTP/password.", "severity": "high"},
+        {"label": "Brand impersonation", "detail": "Uses bank branding on unrelated domain.", "severity": "high"}
+    ]
+})
+
+
+def test_gemini_link_request_uses_url_context_tool():
+    seen = {}
+
+    def handler(request):
+        seen["body"] = json.loads(request.content)
+        return reply(LINK_GOOD)(request)
+
+    analysis = asyncio.run(provider(handler).analyze_link("https://example.com/login", {"domain": "example.com"}))
+    assert seen["body"]["tools"] == [{"type": "url_context"}]
+    assert "https://example.com/login" in seen["body"]["input"][0]["text"]
+    assert analysis.verdict == "suspicious"
+    assert analysis.signals[0].label == "OTP request"
+
+
+def test_check_url_uses_gemini_url_context_when_requested(monkeypatch):
+    monkeypatch.setattr(ai, "get_ai_provider", lambda: provider(reply(LINK_GOOD)))
+
+    async def fake_inspect(url, normalized, timeout=8.0, do_content=False):
+        from app.schemas.audit import LinkCheck
+        return LinkCheck(url=url, normalized_url=normalized, domain="example.com", final_url=normalized,
+                         verdict="unverified", title="t", summary="s", redirect_chain=[normalized], http_status=200)
+
+    monkeypatch.setattr("app.services.link_service.inspect_link", fake_inspect)
+    monkeypatch.setattr("app.services.link_service.get_link_intel_provider", lambda: None)
+    # avoid DNS resolution in SSRF guard by making validator no-op for this public test URL
+    async def ok_validated(url): return url
+    monkeypatch.setattr("app.services.link_service._validated_url", ok_validated)
+
+    result = asyncio.run(check_url("https://example.com/login", use_ai=True))
+    assert result.verdict == "suspicious"
+    assert any(s.source == "gemini_url_context" for s in result.signals)
+    assert any("OTP request" == s.label for s in result.signals)
+
+
+def test_check_url_ai_failure_is_fail_safe(monkeypatch):
+    monkeypatch.setattr(ai, "get_ai_provider", lambda: provider(reply(LINK_GOOD, status=400)))
+    async def fake_inspect(url, normalized, timeout=8.0, do_content=False):
+        from app.schemas.audit import LinkCheck
+        return LinkCheck(url=url, normalized_url=normalized, domain="example.com", final_url=normalized,
+                         verdict="unverified", title="t", summary="s", redirect_chain=[normalized], http_status=200)
+    monkeypatch.setattr("app.services.link_service.inspect_link", fake_inspect)
+    monkeypatch.setattr("app.services.link_service.get_link_intel_provider", lambda: None)
+    async def ok_validated(url): return url
+    monkeypatch.setattr("app.services.link_service._validated_url", ok_validated)
+
+    result = asyncio.run(check_url("https://example.com/login", use_ai=True))
+    assert result.verdict != "safe"
+    assert any(s.source == "gemini_url_context" and "failed" in s.label.lower() for s in result.signals)

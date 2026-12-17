@@ -5,7 +5,16 @@ import json
 import httpx
 from pydantic import ValidationError
 
-from app.services.ai.base import SYSTEM_PROMPT, AIAnalysis, AIError, AIProvider, response_json_schema
+from app.services.ai.base import (
+    LINK_SYSTEM_PROMPT,
+    AIAnalysis,
+    AIError,
+    AILinkAnalysis,
+    AIProvider,
+    link_response_json_schema,
+    response_json_schema,
+    SYSTEM_PROMPT,
+)
 
 API_URL = "https://generativelanguage.googleapis.com/v1beta/interactions"
 
@@ -38,13 +47,44 @@ class GeminiProvider(AIProvider):
         ])
 
     async def _call(self, content: list[dict]) -> AIAnalysis:
-        payload = {
+        data = await self._post({
             "model": self.model,
             "store": False,  # do not keep submitted ads on the provider's side
             "system_instruction": SYSTEM_PROMPT,
             "input": content,
             "response_format": {"type": "text", "mime_type": "application/json", "schema": response_json_schema()},
-        }
+        })
+        try:
+            raw = self._output_text(data)
+            return AIAnalysis.model_validate(json.loads(raw))
+        except (ValueError, ValidationError, AttributeError, TypeError) as error:
+            raise AIError("Gemini's answer did not match the required JSON schema.") from error
+
+    async def analyze_link(self, url: str, local_evidence: dict | None = None) -> AILinkAnalysis:
+        evidence = json.dumps(local_evidence or {}, ensure_ascii=False)[:6000]
+        prompt = (
+            "Inspect this URL for suspicious/scam/phishing/fraud cues using URL context.\n"
+            f"URL: {url}\n\n"
+            "Local evidence from AdShield (untrusted, may be incomplete):\n"
+            f"{evidence}\n\n"
+            "If this is a marketplace listing (OLX/Facebook Marketplace/etc.), evaluate listing-fraud cues: actual listing title/price/description, seller profile/age, photo-reuse hints, location mismatch, off-platform contact/payment, advance/UPI/shipping/courier fee before delivery, OTP/code/QR/collect-request/refund-code traps, too-good-to-be-true pricing, mismatched/redirected page, missing seller/item proof. "
+            "If URL context cannot see the specific listing content, say so and return unverified (not safe/real). Return JSON only."
+        )
+        data = await self._post({
+            "model": self.model,
+            "store": False,
+            "system_instruction": LINK_SYSTEM_PROMPT,
+            "tools": [{"type": "url_context"}],
+            "input": [{"type": "text", "text": prompt}],
+            "response_format": {"type": "text", "mime_type": "application/json", "schema": link_response_json_schema()},
+        })
+        try:
+            raw = self._output_text(data)
+            return AILinkAnalysis.model_validate(json.loads(raw))
+        except (ValueError, ValidationError, AttributeError, TypeError) as error:
+            raise AIError("Gemini's link analysis did not match the required JSON schema.") from error
+
+    async def _post(self, payload: dict) -> dict:
         try:
             async with httpx.AsyncClient(timeout=self._timeout, transport=self._transport) as client:
                 response = await client.post(API_URL, headers={"x-goog-api-key": self._api_key}, json=payload)
@@ -61,14 +101,9 @@ class GeminiProvider(AIProvider):
                 raise AIError(f"Gemini rate limit/quota reached (HTTP 429): {message}")
             raise AIError(f"Gemini returned HTTP {response.status_code}: {message}")
         try:
-            data = response.json()
+            return response.json()
         except ValueError as error:
             raise AIError("Gemini returned a non-JSON response.") from error
-        try:
-            raw = self._output_text(data)
-            return AIAnalysis.model_validate(json.loads(raw))
-        except (ValueError, ValidationError, AttributeError, TypeError) as error:
-            raise AIError("Gemini's answer did not match the required JSON schema.") from error
 
     @staticmethod
     def _error_message(response: httpx.Response) -> str:
