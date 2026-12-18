@@ -108,6 +108,89 @@ def _visible_text_excerpt(html: str) -> str:
     return text[:500]
 
 
+MARKETPLACE_HOSTS = ("olx.", "facebook.com/marketplace", "marketplace.", "quickr.", "craigslist.")
+LISTING_PATH_HINT = re.compile(r"/(?:item|ad|listing|p|product|iid)(?:/|[-_])", re.IGNORECASE)
+GENERIC_LISTING_HINT = re.compile(r"(buy\s+&\s+sell|all\s+categories|discover\s+a\s+comprehensive|filter=|category|used .{0,25}(?:in|at)\b)", re.IGNORECASE)
+
+BUYER_CHECKS_BASE = [
+    "Meet in a safe public place and inspect the item before paying.",
+    "Keep all messages on the official platform chat; do not switch to WhatsApp/Telegram before verification.",
+    "Do not pay advance/token/courier fees or share OTP/UPI PIN/CVV with the seller.",
+    "Verify the item identity (for phones: IMEI, original invoice, cloud lock status) before payment.",
+    "Search the listing photos/price elsewhere to check for photo reuse or an obviously too-good price.",
+]
+
+
+def _meta_content(html: str, names: tuple[str, ...]) -> str:
+    for name in names:
+        m = re.search(rf'<meta\b[^>]*?(?:name|property)=["\']{re.escape(name)}["\'][^>]*?content=["\']([^"\']+)["\']', html, re.IGNORECASE)
+        if not m:
+            m = re.search(rf'<meta\b[^>]*?content=["\']([^"\']+)["\'][^>]*?(?:name|property)=["\']{re.escape(name)}["\']', html, re.IGNORECASE)
+        if m:
+            return re.sub(r"\s+", " ", unescape(m.group(1))).strip()[:300]
+    return ""
+
+
+def _extract_price(text: str) -> str:
+    m = re.search(r"(?:\u20b9|rs\.?|inr)\s?\d[\d,]*(?:\.\d{1,2})?", text, re.IGNORECASE)
+    return m.group(0).strip() if m else ""
+
+
+def _listing_context(final_url: str, html: str, text: str) -> dict:
+    parts = urlsplit(final_url)
+    path = parts.path or ""
+    host = (parts.hostname or "").lower()
+    is_marketplace = any(h in final_url.lower() for h in MARKETPLACE_HOSTS) or "olx" in host
+    looks_item = bool(LISTING_PATH_HINT.search(path))
+    generic = bool(GENERIC_LISTING_HINT.search(text[:300]))
+    unavailable = is_marketplace and generic and (looks_item or "filter=" in parts.query)
+    listing_title = _meta_content(html, ("og:title", "twitter:title"))
+    desc = _meta_content(html, ("og:description", "description", "twitter:description"))
+    price = _extract_price(text)
+    cues: list[str] = []
+    if is_marketplace:
+        if unavailable:
+            cues.append("The specific listing was not visible; the URL landed on a general/search page. Listing details could not be verified.")
+        elif GENERIC_LISTING_HINT.search(text[:200]):
+            cues.append("Page looks like a generic listing page rather than a specific item; seller/item details could not be verified.")
+        if price:
+            cues.append(f"Displayed price cue: {price}; compare it with market value and ask for original proof/receipt.")
+    for pattern in (r"whatsapp", r"telegram", r"advance\s+payment|token\s+money|booking\s+amount", r"courier\s+fee|shipping\s+fee|delivery\s+charge", r"\botp\b|upi\s+pin|cvv|collect\s+request", r"refund\s+code|receive\s+money"):
+        if re.search(pattern, text, re.IGNORECASE):
+            cues.append(f"Page text contains cue: {pattern.replace('|', '/')}.")
+    location_claims = []
+    for m in re.finditer(r"\b(?:in|at|near)\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+){0,2})", text[:350]):
+        loc = m.group(1).strip()
+        if loc and loc not in location_claims:
+            location_claims.append(loc)
+    if len(location_claims) >= 2:
+        cues.append("Multiple location claims appear on the page; confirm the seller/item location directly.")
+    seller = ""
+    seller_age = ""
+    m = re.search(r"\b(?:seller|member|user)\s*(?:name)?\s*[:\-]?\s*([A-Za-z][\w ._-]{1,40})", text[:300], re.IGNORECASE)
+    if m:
+        seller = m.group(1).strip()[:60]
+    m = re.search(r"\b(?:member|joined|since)\s+(\d{4}|\d+\s+(?:days?|months?|years?))\b", text[:400], re.IGNORECASE)
+    if m:
+        seller_age = m.group(1)
+    photo_hint = ""
+    if re.search(r"\b(?:same|duplicate|reused|stock|internet)\s+(?:photo|image|picture)\b", text, re.IGNORECASE):
+        photo_hint = "Page text mentions photo reuse/stock images; compare photos with other listings."
+    return {
+        "is_marketplace": is_marketplace,
+        "listing_available": bool(is_marketplace and not unavailable and (looks_item or listing_title)),
+        "unavailable": unavailable,
+        "listing_title": (listing_title or _extract_title(html))[:200],
+        "listing_price": price,
+        "listing_description": desc[:500],
+        "seller_name": seller,
+        "seller_age": seller_age,
+        "location_claims": location_claims[:5],
+        "photo_reuse_hint": photo_hint,
+        "scam_cues": list(dict.fromkeys(cues))[:8],
+    }
+
+
 def inspect_html(final_url: str, html: str) -> tuple[LinkContentInspection, list[LinkSignal]]:
     lower = html.lower()
     text = _visible_text_excerpt(html)
@@ -131,9 +214,27 @@ def inspect_html(final_url: str, html: str) -> tuple[LinkContentInspection, list
     if brands and not any(b in host for b in brands):
         notes.append("Brand names appear but domain does not match.")
         signals.append(LinkSignal(label="Brand/domain mismatch", detail=f"Page mentions {', '.join(brands[:3])} but the domain is {host or 'unknown'}.", severity="medium", source="content"))
+
+    listing = _listing_context(final_url, html, text)
+    if listing["is_marketplace"]:
+        for cue in listing["scam_cues"]:
+            signals.append(LinkSignal(label="Marketplace cue", detail=cue, severity="verify", source="content"))
+        if listing["unavailable"]:
+            signals.append(LinkSignal(label="Listing content unavailable", detail="The specific listing was not visible on the fetched page; authenticity cannot be verified.", severity="verify", source="content"))
+        elif not listing["listing_available"]:
+            signals.append(LinkSignal(label="Listing details limited", detail="Static fetch could not confirm seller/item details for this listing; treat as unverified.", severity="verify", source="content"))
+        # Generic login/download/brand text on marketplace pages is weak evidence; do not call it high risk alone.
+        signals = [s for s in signals if s.source != "content" or s.label not in {"Login/OTP cues", "Payment/UPI cues", "Download/install prompt", "Brand/domain mismatch"}]
+    notes.extend(listing["scam_cues"])
     inspection = LinkContentInspection(final_url=final_url, title=title, text_excerpt=text, login_form_detected=login,
                                        payment_form_detected=payment, download_prompt_detected=download,
-                                       brand_mentions=brands[:5], notes=notes)
+                                       brand_mentions=brands[:5], notes=notes,
+                                       listing_available=bool(listing["listing_available"]),
+                                       listing_title=listing["listing_title"], listing_price=listing["listing_price"],
+                                       listing_description=listing["listing_description"], seller_name=listing["seller_name"],
+                                       seller_age=listing["seller_age"], location_claims=listing["location_claims"],
+                                       photo_reuse_hint=listing["photo_reuse_hint"], scam_cues=listing["scam_cues"],
+                                       buyer_checks=BUYER_CHECKS_BASE if listing["is_marketplace"] else [])
     return inspection, signals
 
 

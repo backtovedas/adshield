@@ -67,14 +67,26 @@ export default function LinkChecks({ links = [] }) {
                 </ul>
               )}
 
-              {link.content_inspection && (link.content_inspection.title || link.content_inspection.notes?.length > 0) && (
+              {link.content_inspection && (link.content_inspection.title || link.content_inspection.notes?.length > 0 || link.content_inspection.buyer_checks?.length > 0) && (
                 <div className="mt-3 rounded-lg border border-line/70 bg-black/20 p-3 text-sm">
                   <p className="font-medium">Destination content cues (safe fetch, no JS)</p>
                   {link.content_inspection.title && <p className="mt-1 text-muted">Page title: {link.content_inspection.title}</p>}
+                  {link.content_inspection.listing_title && <p className="mt-1 text-muted">Listing: {link.content_inspection.listing_title}</p>}
+                  {link.content_inspection.listing_price && <p className="mt-1 text-muted">Price cue: {link.content_inspection.listing_price}</p>}
+                  {link.content_inspection.seller_name && <p className="mt-1 text-muted">Seller: {link.content_inspection.seller_name}{link.content_inspection.seller_age ? ` (${link.content_inspection.seller_age})` : ''}</p>}
+                  {link.content_inspection.location_claims?.length > 0 && <p className="mt-1 text-muted">Location claims: {link.content_inspection.location_claims.join(', ')}</p>}
                   {link.content_inspection.notes?.length > 0 && (
                     <ul className="mt-2 list-disc pl-5 space-y-1">
                       {link.content_inspection.notes.map((n, i) => <li key={i}>{n}</li>)}
                     </ul>
+                  )}
+                  {link.content_inspection.buyer_checks?.length > 0 && (
+                    <div className="mt-3 border-t border-line/60 pt-2">
+                      <p className="font-medium">Before you pay</p>
+                      <ul className="mt-1 list-disc pl-5 space-y-1 text-muted">
+                        {link.content_inspection.buyer_checks.map((n, i) => <li key={i}>{n}</li>)}
+                      </ul>
+                    </div>
                   )}
                 </div>
               )}

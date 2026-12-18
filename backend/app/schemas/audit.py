@@ -181,6 +181,17 @@ class LinkContentInspection(BaseModel):
     download_prompt_detected: bool = False
     brand_mentions: list[str] = Field(default_factory=list)
     notes: list[str] = Field(default_factory=list)
+    # Marketplace/listing analysis (best-effort from static public content).
+    listing_available: bool = False
+    listing_title: str = ""
+    listing_price: str = ""
+    listing_description: str = ""
+    seller_name: str = ""
+    seller_age: str = ""
+    location_claims: list[str] = Field(default_factory=list)
+    photo_reuse_hint: str = ""
+    scam_cues: list[str] = Field(default_factory=list)
+    buyer_checks: list[str] = Field(default_factory=list)
 
 
 class LinkCheck(BaseModel):

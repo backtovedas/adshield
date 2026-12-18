@@ -175,3 +175,19 @@ def test_check_url_ai_failure_is_fail_safe(monkeypatch):
     result = asyncio.run(check_url("https://example.com/login", use_ai=True))
     assert result.verdict != "safe"
     assert any(s.source == "gemini_url_context" and "failed" in s.label.lower() for s in result.signals)
+
+
+def test_marketplace_scam_rules_detect_chat_instructions():
+    text = ("iPhone 13 for 12000. Pay token amount first, send UPI PIN/OTP, "
+            "courier fee extra. Move to WhatsApp: 9876543210. Pay via UPI and scan this QR code. "
+            "Enter this code to receive refund.")
+    findings = detect(text).findings
+    ids = {f.rule_id for f in findings}
+    assert "price.advance_payment_scam" in ids
+    assert "price.upi_qr_request" in ids
+    assert "price.otp_request" in ids
+    assert "quality.off_platform_contact" in ids
+    assert "quality.refund_code_scam" in ids
+    score = compute_score(findings)
+    # advance payment + QR/UPI + OTP + refund-code are high-severity cues.
+    assert score.trust_score <= 70

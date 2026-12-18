@@ -223,6 +223,18 @@ buyers and for showing a family member why an offer is risky.
 **Why it was built.** A single score warns about one ad. Seeing the sequence (big discount, then shortage, then deadline)
 teaches the pattern, so people can recognise it in the next one.
 
+## Marketplace listing / chat-fraud checks
+
+AdShield now includes marketplace-specific rules for ad text and pasted chat messages:
+- advance/token payment, courier/shipping/registration fee before inspection/delivery
+- UPI/QR/collect-request and OTP/PIN/code requests
+- off-platform contact (WhatsApp/Telegram/phone), refund/receive-money codes
+- too-good-to-be-true price bait
+
+For a marketplace URL (for example OLX/Facebook Marketplace), AdShield's safe static fetch attempts to read listing title, price, description, seller age/name, location claims, and photo-reuse hints. If the specific listing is unavailable (redirected to a generic search/category page), the result is explicitly **Unverified** with buyer checks (meet/inspect first, keep chat on-platform, no advance payment/OTP/UPI PIN, verify item/IMEI, compare photos/price).
+
+These checks are evidence-based and advisory. They do not prove a listing is real or fake.
+
 ## Environment variables (`backend/.env`)
 
 | Variable | Default | Purpose |
