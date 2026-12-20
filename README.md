@@ -15,18 +15,18 @@ You need **Python 3.11, 3.12 or 3.13**, and **Node.js 22.12+** (20.19+ also work
 The built app is not kept in version control, so after cloning, build it first:
 
 ```bash
-cd adshield-ai/frontend
+cd frontend
 npm install
 npm run build
 ```
 
 On Windows use `npm.cmd`. Then start the backend, which serves the built app.
-Installing needs internet and about 1 GB of free disk space. Start in the folder that contains `adshield-ai`.
+Installing needs internet and about 1 GB of free disk space. Run the commands from the repository root (the folder containing this README).
 
 ### Windows (PowerShell)
 
 ```powershell
-cd adshield-ai\backend
+cd backend
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install --upgrade pip
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
@@ -38,7 +38,7 @@ These commands call the virtual environment's Python directly, so the PowerShell
 ### macOS and Linux
 
 ```bash
-cd adshield-ai/backend
+cd backend
 python3 -m venv .venv
 .venv/bin/python -m pip install --upgrade pip
 .venv/bin/python -m pip install -r requirements.txt
@@ -54,7 +54,7 @@ This needs **Node.js 22.12 or newer** (20.19+ also works).
 Keep the backend running, then in a second terminal:
 
 ```powershell
-cd adshield-ai\frontend
+cd frontend
 npm.cmd install
 npm.cmd run dev
 ```
@@ -67,11 +67,20 @@ When you are done, run `npm.cmd run build` so that port 8000 serves your new ver
 ## Turn on Gemini (optional)
 
 1. Create an API key in Google AI Studio (aistudio.google.com).
-2. In `backend`, copy the example settings file: `Copy-Item .env.example .env` (macOS/Linux: `cp .env.example .env`).
-3. Open `.env` and set `GEMINI_API_KEY=your-key`.
+2. In `backend`, copy the example settings file:
+   - Windows (PowerShell): `Copy-Item .env.example .env`
+   - macOS/Linux: `cp .env.example .env`
+3. Open `backend/.env` and set:
+   ```env
+   GEMINI_API_KEY=your-key-here
+   GEMINI_MODEL=gemini-2.5-flash
+   AI_PROVIDER=gemini
+   ```
 4. Restart the backend. The top bar changes from "Rule engine only" to "Rules + Gemini AI".
 
-The key stays on the server. Never put it in any frontend file. Quotas and pricing follow Google's current terms.
+The key stays on the server (backend only). Never put it in any frontend file or `frontend/.env`. 
+You can use any Gemini model your Google AI Studio key has access to by changing `GEMINI_MODEL`. 
+Quotas and pricing follow Google's current terms.
 
 ---
 
@@ -109,7 +118,7 @@ means no pattern matched; it does not verify the claims.
 | Frontend | React, Vite, Tailwind CSS, React Router, Lucide icons, Recharts, Framer Motion |
 | Backend | Python, FastAPI, Pydantic, Uvicorn |
 | Analysis | Deterministic rule engine (49 text rules plus price arithmetic) |
-| AI (optional) | Gemini Flash (`gemini-3.8-flash` by default) through the Interactions REST API |
+| AI (optional) | Gemini Flash (`gemini-2.5-flash` by default) through the Interactions REST API |
 | OCR | RapidOCR on ONNX Runtime (models ship inside the package); Tesseract as a fallback if installed |
 | Storage | SQLite |
 
@@ -134,7 +143,7 @@ means no pattern matched; it does not verify the claims.
 ### Folder structure
 
 ```
-adshield-ai/
+.
 ├── README.md
 ├── backend/
 │   ├── requirements.txt, .env.example, pytest.ini
@@ -220,7 +229,7 @@ teaches the pattern, so people can recognise it in the next one.
 | Variable | Default | Purpose |
 |---|---|---|
 | `GEMINI_API_KEY` | empty | Enables AI analysis |
-| `GEMINI_MODEL` | `gemini-3.8-flash` | Gemini model name |
+| `GEMINI_MODEL` | `gemini-2.5-flash` | Gemini model name (any Gemini model supported by your API key; e.g. `gemini-2.5-flash`, `gemini-2.0-flash`) |
 | `AI_PROVIDER` | `gemini` | Set to `none` to disable AI even with a key |
 | `AI_TIMEOUT_SECONDS` | `20` | Longest wait for the AI before falling back to the rule engine |
 | `DATABASE_PATH` | `data/adshield.db` | SQLite file; images are stored beside it in `uploads/` |
@@ -307,6 +316,11 @@ cd backend
 
 The tests use a temporary database. AI tests use a fake HTTP transport, so no key or network is needed.
 
+If you have pytest installed in your environment, run:
+```bash
+python -m pytest backend/tests -q
+```
+
 ## Three-minute demo script
 
 1. Landing page: click the highlights on the example ad.
@@ -348,5 +362,3 @@ The tests use a temporary database. AI tests use a fake HTTP transport, so no ke
 - Shareable PDF report
 - A trained classifier alongside the rules, evaluated on labelled ads
 - Accounts, rate limiting and a hosted deployment
-#   a d s h i e l d  
- 

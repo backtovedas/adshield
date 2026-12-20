@@ -54,9 +54,18 @@ class GeminiProvider(AIProvider):
             raise AIError("Could not reach Gemini. Check the internet connection.") from error
 
         if response.status_code != 200:
-            raise AIError(f"Gemini returned HTTP {response.status_code}: {self._error_message(response)}")
+            message = self._error_message(response)
+            if response.status_code in (401, 403):
+                raise AIError(f"Gemini rejected the API key (HTTP {response.status_code}): {message}")
+            if response.status_code == 429:
+                raise AIError(f"Gemini rate limit/quota reached (HTTP 429): {message}")
+            raise AIError(f"Gemini returned HTTP {response.status_code}: {message}")
         try:
-            raw = self._output_text(response.json())
+            data = response.json()
+        except ValueError as error:
+            raise AIError("Gemini returned a non-JSON response.") from error
+        try:
+            raw = self._output_text(data)
             return AIAnalysis.model_validate(json.loads(raw))
         except (ValueError, ValidationError, AttributeError, TypeError) as error:
             raise AIError("Gemini's answer did not match the required JSON schema.") from error
@@ -70,14 +79,39 @@ class GeminiProvider(AIProvider):
 
     @staticmethod
     def _output_text(data: dict) -> str:
+        # Interactions API shape: steps[].content[].text or top-level output_text
         parts = [
             item.get("text", "")
-            for step in data.get("steps", []) if step.get("type") == "model_output"
-            for item in step.get("content", []) if item.get("type") == "text"
+            for step in data.get("steps", []) if isinstance(step, dict) and step.get("type") == "model_output"
+            for item in (step.get("content") or []) if isinstance(item, dict) and item.get("type") == "text"
         ]
-        text = "".join(parts).strip() or str(data.get("output_text", "")).strip()
+        text = "".join(parts).strip()
+        if not text:
+            # Some responses place text directly in outputs/content.
+            for out in (data.get("outputs") or []):
+                if isinstance(out, dict):
+                    for item in (out.get("content") or []):
+                        if isinstance(item, dict) and item.get("type") in ("text", "output_text"):
+                            parts.append(item.get("text", ""))
+            text = "".join(parts).strip()
+        if not text:
+            top = data.get("output_text", "")
+            text = top.strip() if isinstance(top, str) else ""
+        # generateContent fallback shape: candidates[].content.parts[].text
+        if not text:
+            candidates = data.get("candidates") or []
+            if candidates and isinstance(candidates[0], dict):
+                content = (candidates[0].get("content") or {})
+                cparts = content.get("parts") or []
+                text = "".join(p.get("text", "") for p in cparts if isinstance(p, dict)).strip()
         if not text:
             raise ValueError("empty response")
+        # Strip markdown fences if the model wrapped JSON.
         if text.startswith("```"):
-            text = text.strip("`").removeprefix("json").strip()
+            lines = text.splitlines()
+            if lines and lines[0].startswith("```"):
+                lines = lines[1:]
+            if lines and lines[-1].strip().startswith("```"):
+                lines = lines[:-1]
+            text = "\n".join(lines).strip()
         return text

@@ -31,7 +31,7 @@ def get_settings() -> Settings:
     origins = os.getenv("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173")
     return Settings(
         gemini_api_key=os.getenv("GEMINI_API_KEY", "").strip(),
-        gemini_model=os.getenv("GEMINI_MODEL", "gemini-3.8-flash").strip(),
+        gemini_model=os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip(),
         ai_provider=os.getenv("AI_PROVIDER", "gemini").strip().lower(),
         ai_timeout=float(os.getenv("AI_TIMEOUT_SECONDS", "20")),
         database_path=database,
