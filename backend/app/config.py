@@ -12,6 +12,23 @@ FRONTEND_DIST = BACKEND_DIR.parent / "frontend" / "dist"
 load_dotenv(BACKEND_DIR / ".env")
 
 
+def _on_vercel() -> bool:
+    """Vercel sets VERCEL (and usually VERCEL_ENV) for Function invocations."""
+    return bool(os.getenv("VERCEL") or os.getenv("VERCEL_ENV"))
+
+
+def _database_path() -> Path:
+    """Use writable storage on Vercel; keep the local repo layout elsewhere."""
+    configured = os.getenv("DATABASE_PATH", "").strip()
+    if configured:
+        path = Path(configured)
+        return path if path.is_absolute() else BACKEND_DIR / path
+    if _on_vercel():
+        # The project directory is read-only in a Vercel Function; /tmp is writable.
+        return Path("/tmp/adshield.db")
+    return BACKEND_DIR / "data/adshield.db"
+
+
 @dataclass(frozen=True)
 class Settings:
     gemini_api_key: str
@@ -31,10 +48,11 @@ class Settings:
 
 @lru_cache
 def get_settings() -> Settings:
-    database = Path(os.getenv("DATABASE_PATH", "data/adshield.db"))
-    if not database.is_absolute():
-        database = BACKEND_DIR / database
-    origins = os.getenv("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173")
+    database = _database_path()
+    origins = os.getenv(
+        "CORS_ORIGINS",
+        "http://localhost:5173,http://127.0.0.1:5173,https://shivjeet1.github.io",
+    )
     return Settings(
         gemini_api_key=os.getenv("GEMINI_API_KEY", "").strip(),
         gemini_model=os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip(),

@@ -29,7 +29,7 @@ cd ..
 cd backend
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
 cp .env.example .env   # then add your GEMINI_API_KEY in backend/.env (optional)
 uvicorn app.main:app --port 8000
 ```
@@ -39,7 +39,7 @@ uvicorn app.main:app --port 8000
 cd backend
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
 Copy-Item .env.example .env   # then add your GEMINI_API_KEY in backend/.env (optional)
 uvicorn app.main:app --port 8000
 ```
@@ -181,7 +181,7 @@ flowchart TB
 .
 ├── README.md
 ├── backend/
-│   ├── requirements.txt, .env.example, pytest.ini
+│   ├── requirements.txt, requirements-dev.txt, .python-version, .env.example, pytest.ini
 │   ├── app/
 │   │   ├── main.py                 app setup, errors, serves the built frontend
 │   │   ├── config.py               settings from environment variables
@@ -278,9 +278,9 @@ These checks are evidence-based and advisory. They do not prove a listing is rea
 | `GEMINI_MODEL` | `gemini-2.5-flash` | Gemini model name (any Gemini model supported by your API key; e.g. `gemini-2.5-flash`, `gemini-2.0-flash`) |
 | `AI_PROVIDER` | `gemini` | Set to `none` to disable AI even with a key |
 | `AI_TIMEOUT_SECONDS` | `20` | Longest wait for the AI before falling back to the rule engine |
-| `DATABASE_PATH` | `data/adshield.db` | SQLite file; images are stored beside it in `uploads/` |
+| `DATABASE_PATH` | `data/adshield.db` locally, `/tmp/adshield.db` on Vercel | SQLite file; images are stored beside it in `uploads/` |
 | `MAX_UPLOAD_MB` | `8` | Largest image accepted |
-| `CORS_ORIGINS` | localhost:5173 | Allowed browser origins if the frontend is hosted elsewhere |
+| `CORS_ORIGINS` | localhost:5173 and `https://shivjeet1.github.io` | Allowed browser origins if the frontend is hosted elsewhere |
 | `LINK_INTEL_PROVIDER` | `none` | Optional link reputation provider (`google_safe_browsing` or `none`) |
 | `GOOGLE_SAFE_BROWSING_API_KEY` | empty | API key for Google Safe Browsing (used only when provider is enabled) |
 | `LINK_CHECK_TIMEOUT_SECONDS` | `8` | Timeout for link checks |
@@ -288,7 +288,26 @@ These checks are evidence-based and advisory. They do not prove a listing is rea
 | `LINK_CONTENT_INSPECTION` | `off` | Allow safe destination content inspection (`on`/`off`) |
 | `LINK_FETCH_CHECKS` | `off` | Enable safe redirect/final-URL checks during audits when provider/content inspection is not configured
 
-The frontend has one optional variable, `VITE_API_URL`, needed only when the API is on another origin.
+The frontend has one variable, `VITE_API_URL`. It is optional locally and required for GitHub Pages, where it must be the Vercel API URL with no trailing slash.
+
+## Deploy
+
+The frontend and backend are separate deployments. The web app is built by `.github/workflows/deploy-frontend.yml` and served from `https://shivjeet1.github.io/adshield/`.
+
+1. In the GitHub repo, add an Actions variable named `VITE_API_URL` with the Vercel API URL (for example `https://adshield-api.vercel.app`). The workflow already sets `VITE_BASE_PATH=/adshield/`.
+2. In Vercel, create a project whose **Root Directory** is `backend`. Vercel detects the FastAPI app at `app/main.py`, installs `requirements.txt`, and uses Python 3.14 from `.python-version`.
+3. Add these Vercel environment variables:
+   ```env
+   GEMINI_API_KEY=your-key-here
+   GEMINI_MODEL=gemini-2.5-flash
+   AI_PROVIDER=gemini
+   DATABASE_PATH=/tmp/adshield.db
+   CORS_ORIGINS=https://shivjeet1.github.io
+   ```
+   `DATABASE_PATH` is already set to `/tmp/adshield.db` automatically when Vercel's environment is detected; setting it explicitly makes the choice visible. Add the optional `LINK_*` variables only if those checks are enabled.
+4. Redeploy the GitHub Pages workflow after changing `VITE_API_URL`. Vite bakes that value into the static bundle, so a backend URL change requires a frontend rebuild.
+
+SQLite history and uploaded images live under `/tmp` and are per-function-instance, so they are not durable across cold starts. The audit itself is stateless; persistence can be added later with an external database and object storage.
 
 ## API documentation
 

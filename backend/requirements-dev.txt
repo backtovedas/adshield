@@ -1,0 +1,4 @@
+# Local development and tests. Vercel does not install this file.
+-r requirements.txt
+uvicorn[standard]==0.57.0
+pytest>=8.0
