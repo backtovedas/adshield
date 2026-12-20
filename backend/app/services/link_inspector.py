@@ -78,8 +78,8 @@ async def _validated_url(url: str) -> str:
     return url
 
 
-async def _safe_request(client: httpx.AsyncClient, url: str) -> tuple[httpx.Response, bytes]:
-    # Validate before each request (including redirects)
+async def _safe_request(client: httpx.AsyncClient, url: str) -> tuple[int, dict[str, str], str, str | None, bytes]:
+    """Return (status, headers, final_url, encoding, body_bytes) safely."""
     safe = await _validated_url(url)
     async with client.stream("GET", safe, follow_redirects=False) as resp:
         body = b""
@@ -87,8 +87,11 @@ async def _safe_request(client: httpx.AsyncClient, url: str) -> tuple[httpx.Resp
             body += chunk
             if len(body) > MAX_BYTES + 1:
                 break
-        # attach body-like bytes via response; return resp and capped body
-        return resp, body[:MAX_BYTES + 1]
+        status = resp.status_code
+        headers = {k.lower(): v for k, v in resp.headers.items()}
+        final_url = str(resp.url)
+        encoding = resp.encoding
+        return status, headers, final_url, encoding, body[:MAX_BYTES + 1]
 
 
 def _extract_title(html: str) -> str:
@@ -148,24 +151,22 @@ async def inspect_link(url: str, normalized: str, timeout: float = 8.0, do_conte
             for _ in range(MAX_REDIRECTS + 1):
                 await _validated_url(current)
                 chain.append(current)
-                resp, body = await _safe_request(client, current)
-                status = resp.status_code
-                loc = resp.headers.get("location")
+                status, headers, final_url, encoding, body = await _safe_request(client, current)
+                loc = headers.get("location")
                 if loc and 300 <= status < 400:
-                    nxt = urljoin(str(resp.url), loc)
+                    nxt = urljoin(final_url, loc)
                     await _validated_url(nxt)
                     current = nxt
                     final_url = current
                     continue
-                final_url = str(resp.url)
                 if len(body) > MAX_BYTES:
                     signals.append(LinkSignal(label="Large response", detail="Destination response was too large; content inspection limited.", severity="verify", source="fetch"))
                     body = body[:MAX_BYTES]
                 if do_content and status < 400:
-                    ctype = (resp.headers.get("content-type") or "").lower()
+                    ctype = (headers.get("content-type") or "").lower()
                     if "text/html" in ctype or "text/plain" in ctype or ctype == "":
                         try:
-                            html = body.decode(resp.encoding or "utf-8", errors="ignore")
+                            html = body.decode(encoding or "utf-8", errors="ignore")
                         except Exception:
                             html = body.decode("utf-8", errors="ignore")
                         content, content_signals = inspect_html(final_url, html)

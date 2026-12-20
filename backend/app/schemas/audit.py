@@ -165,6 +165,39 @@ class OCRInfo(BaseModel):
     lines: list[OCRLine]
 
 
+class LinkSignal(BaseModel):
+    label: str
+    detail: str
+    severity: Severity = "verify"
+    source: str = "heuristic"  # heuristic | fetch | content | google_safe_browsing | link_intel
+
+
+class LinkContentInspection(BaseModel):
+    final_url: str = ""
+    title: str = ""
+    text_excerpt: str = ""
+    login_form_detected: bool = False
+    payment_form_detected: bool = False
+    download_prompt_detected: bool = False
+    brand_mentions: list[str] = Field(default_factory=list)
+    notes: list[str] = Field(default_factory=list)
+
+
+class LinkCheck(BaseModel):
+    url: str
+    normalized_url: str
+    domain: str
+    final_url: str = ""
+    verdict: Literal["suspicious", "unverified", "no_known_threat", "clear"]
+    title: str
+    summary: str
+    redirect_chain: list[str] = Field(default_factory=list)
+    http_status: int | None = None
+    checked_at: str | None = None
+    signals: list[LinkSignal] = Field(default_factory=list)
+    content_inspection: LinkContentInspection | None = None
+
+
 class AuditResult(BaseModel):
     id: int | None = None
     created_at: str
