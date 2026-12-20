@@ -132,48 +132,47 @@ flowchart TB
         fe["React + Vite frontend<br/>GitHub Pages or FastAPI static dist"]
     end
 
-    subgraph backend["Backend"]
-        api["FastAPI routes<br/>/api/audit, /api/links, /api/history"]
-        audit["Audit service"]
-        ocr["OCR service<br/>RapidOCR / ONNX"]
-        rules["Rule engine<br/>price, urgency, quality<br/>marketplace chat-fraud rules"]
-        links["Link inspection service<br/>SSRF-safe fetch + URL red flags"]
-        ai["AI service<br/>Gemini provider + safe merge"]
-        score["Trust score<br/>weighted + explainable"]
-        output["Findings, highlights, timeline, advisory"]
-        db[("SQLite<br/>history, samples, uploads")]
+    subgraph backend["FastAPI Backend"]
+        api["API routes<br/>/api/audit, /api/links<br/>/api/samples, /api/dashboard, /api/health"]
+        samples["Static samples<br/>app/data/samples.py"]
+        ocr["OCR service<br/>RapidOCR / ONNX (Tesseract fallback)"]
+        audit["Audit service<br/>orchestrates one end-to-end audit"]
+        detector["Detector engines<br/>rules + marketplace chat-fraud<br/>price arithmetic + local URL flags"]
+        links["Link service<br/>SSRF-safe inspector (redirects, HTML cues)"]
+        ai["AI service<br/>Gemini provider + quote-verified merge"]
+        score["Scoring & output<br/>trust_score, highlighter,<br/>timeline, advisory"]
+        db[("SQLite + uploads/<br/>audit history & images")]
     end
 
-    subgraph external["External services"]
-        gemini["Gemini Interactions API<br/>text, image, URL context"]
-        gsb["Optional Google Safe Browsing"]
+    subgraph external["External services (optional)"]
+        gemini["Gemini Interactions API<br/>text, vision, URL context"]
+        gsb["Google Safe Browsing"]
     end
 
-    env["Environment variables / secrets<br/>GEMINI_API_KEY, CORS_ORIGINS, LINK_*"] -.-> api
+    env["Env config (.env)<br/>GEMINI_API_KEY, CORS_ORIGINS,<br/>LINK_*, GOOGLE_SAFE_BROWSING_API_KEY"] -.-> api
 
     user --> fe
-    fe -->|"REST /api via VITE_API_URL"| api
+    fe -->|"REST /api (VITE_API_URL)"| api
 
-    api --> audit
-    api --> links
+    api --> samples
     api --> db
+    api -->|"/api/audit/image"| ocr
+    ocr -->|"extracted text & boxes"| audit
+    ocr -.->|"vision fallback if empty"| gemini
+    api -->|"/api/audit/text"| audit
+    api -->|"/api/links/check"| links
 
-    audit --> ocr
-    ocr -->|"extracted text"| audit
-    audit --> rules
-    audit --> ai
+    audit --> detector
+    detector -->|"detected URLs"| links
+    detector -->|"rule & price findings"| audit
+    audit -->|"optional text/image"| ai
+    ai <-->|"schema-validated"| gemini
     audit --> score
+    score --> db
 
-    links -->|"redirects + HTML cues"| gemini
-    links --> gsb
-    links --> score
-
-    ai -->|"optional, schema-validated"| gemini
-    ai --> score
-
-    rules --> score
-    score --> output
-    output --> db
+    links -->|"optional reputation"| gsb
+    links -.->|"optional URL context"| gemini
+    links -->|"enriched link findings"| audit
 ```
 
 ### Folder structure
