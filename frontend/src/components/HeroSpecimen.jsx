@@ -1,60 +1,81 @@
 import { useState } from 'react'
 
-// An illustration of the real output: these are the findings the rule engine gives for this ad.
+import { SEVERITY } from '../utils/risk.js'
+
+// The notes mirror the findings the rule engine actually gives for this ad.
 const NOTES = {
-  discount: { color: '#f0436a', label: 'High risk', title: 'Unusually deep discount', text: 'A 90% cut grabs attention. What did it really sell for last month?' },
-  stock: { color: '#f97316', label: 'Medium risk', title: 'Very low stock count', text: 'You cannot check this number from the ad. Do not let it rush you.' },
-  timer: { color: '#f0436a', label: 'High risk', title: 'Deadline in minutes', text: 'A real offer can tell you the date and time it ends.' },
-  expert: { color: '#facc15', label: 'Needs verification', title: 'Unnamed expert endorsement', text: 'Which doctor? Nobody is named.' },
+  discount: {
+    severity: 'high',
+    label: 'High risk',
+    title: 'Unusually deep discount',
+    text: 'A 90% cut is a reason to compare the price history, not a reason to rush.',
+  },
+  stock: {
+    severity: 'medium',
+    label: 'Medium risk',
+    title: 'Very low stock count',
+    text: 'The ad gives you no way to check this number. Treat it as pressure, not proof.',
+  },
+  timer: {
+    severity: 'high',
+    label: 'High risk',
+    title: 'Deadline in minutes',
+    text: 'A real offer can name the date and time it ends. “5 minutes” is designed to rush you.',
+  },
+  expert: {
+    severity: 'verify',
+    label: 'Needs verification',
+    title: 'Unnamed expert endorsement',
+    text: 'Which doctor? Which qualification? The ad does not say.',
+  },
 }
-const TINTS = { discount: 'rgb(240 67 106 / 0.45)', stock: 'rgb(249 115 22 / 0.45)', timer: 'rgb(240 67 106 / 0.45)', expert: 'rgb(250 204 21 / 0.6)' }
 
 export default function HeroSpecimen() {
   const [active, setActive] = useState('discount')
   const note = NOTES[active]
 
-  const mark = (id, children, order) => (
+  const mark = (id, children) => (
     <button
       type="button"
       onClick={() => setActive(id)}
       onMouseEnter={() => setActive(id)}
       aria-pressed={active === id}
-      className={`rounded-sm bg-no-repeat px-1 ${active === id ? 'ring-2 ring-[#151a38]' : ''}`}
-      style={{
-        backgroundImage: `linear-gradient(${TINTS[id]}, ${TINTS[id]})`,
-        animation: `swipe 0.55s ${0.35 + order * 0.35}s ease-out both`,
-      }}
+      className={`mark mark-${NOTES[id].severity} ${active === id ? 'mark-selected' : ''} text-left font-semibold`}
     >
       {children}
     </button>
   )
 
   return (
-    <figure className="mx-auto w-full max-w-md">
-      <div className="rotate-[-1.4deg] rounded-xl bg-[#f7f8ff] p-6 text-[#151a38] shadow-[0_40px_90px_-30px_rgb(61_90_255/0.75)] sm:p-7">
-        <p className="font-display text-2xl font-extrabold" style={{ fontStretch: '75%' }}>
-          Midnight Mega Sale
-        </p>
-        <p className="font-display mt-1 text-[3.4rem] leading-[0.95] font-extrabold sm:text-7xl" style={{ fontStretch: '75%' }}>
-          {mark('discount', '90% OFF', 0)}
-        </p>
-        <p className="mt-3 text-lg font-semibold">SmartX Ultra Watch at just ₹999</p>
-        <p className="mt-3 text-lg leading-loose">
-          {mark('stock', 'Only 2 left in stock!', 1)}
-          <br />
-          {mark('timer', 'Offer ends in 5 minutes', 2)}
-          <br />
-          {mark('expert', 'Doctor recommended', 3)} for fitness
-        </p>
+    <figure className="w-full">
+      <div className="panel overflow-hidden">
+        <div className="flex items-center justify-between gap-3 border-b border-line bg-sunken px-4 py-2.5 text-xs text-muted">
+          <span>Sample advertisement</span>
+          <span>4 findings</span>
+        </div>
+        <div className="bg-[#fffdf8] p-5 text-ink sm:p-6">
+          <p className="font-display text-xl font-semibold">Midnight Sale</p>
+          <p className="font-display mt-1 text-[2.6rem] leading-tight font-semibold sm:text-[3rem]">
+            {mark('discount', '90% OFF')}
+          </p>
+          <p className="mt-2 text-base font-medium">Smart Ultra Watch · ₹999</p>
+          <p className="mt-4 text-[0.98rem] leading-[2]">
+            {mark('stock', 'Only 2 left in stock!')}
+            <br />
+            {mark('timer', 'Offer ends in 5 minutes')}
+            <br />
+            {mark('expert', 'Doctor recommended')} for fitness
+          </p>
+        </div>
       </div>
-      <figcaption className="relative -mt-3 ml-4 rounded-2xl border border-line bg-panel p-4 shadow-2xl sm:ml-10" style={{ borderLeft: `4px solid ${note.color}` }} aria-live="polite">
-        <p className="text-sm font-semibold" style={{ color: note.color }}>
+      <figcaption className="panel mt-3 border-l-4 p-4" style={{ borderLeftColor: SEVERITY[note.severity].color }} aria-live="polite">
+        <p className="text-xs font-bold tracking-wide" style={{ color: SEVERITY[note.severity].color }}>
           {note.label}
         </p>
-        <p className="font-semibold">{note.title}</p>
-        <p className="text-sm text-soft">{note.text}</p>
+        <p className="mt-1 font-display text-lg font-semibold">{note.title}</p>
+        <p className="mt-1 text-sm leading-relaxed text-soft">{note.text}</p>
       </figcaption>
-      <p className="mt-2 text-center text-xs text-muted">Example ad. Select a highlight to read the audit note.</p>
+      <p className="mt-3 text-center text-xs text-muted">Select a highlighted phrase to read its audit note.</p>
     </figure>
   )
 }

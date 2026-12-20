@@ -6,7 +6,7 @@ import { Card } from './ui.jsx'
 const VERDICT = {
   suspicious: { label: 'Suspicious signals', color: RISK.high.color },
   unverified: { label: 'Not verified', color: RISK.medium.color },
-  no_known_threat: { label: 'No known threat (not verified safe)', color: '#60a5fa' },
+  no_known_threat: { label: 'No known threat (not verified safe)', color: 'var(--color-accent)' },
   clear: { label: 'No obvious red flags', color: RISK.low.color },
 }
 
@@ -27,7 +27,7 @@ export default function LinkChecks({ links = [] }) {
         {links.map((link) => {
           const v = VERDICT[link.verdict] || VERDICT.unverified
           return (
-            <div key={`${link.url}-${link.final_url || ''}`} className="rounded-xl border border-line bg-black/20 p-4">
+            <div key={`${link.url}-${link.final_url || ''}`} className="sunken p-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="flex items-center gap-2 font-semibold break-all">
@@ -40,7 +40,7 @@ export default function LinkChecks({ links = [] }) {
                   )}
                   {link.http_status != null && <p className="mt-1 text-sm text-muted">HTTP status: {link.http_status}</p>}
                 </div>
-                <span className="rounded-full border px-2.5 py-1 text-xs font-semibold" style={{ borderColor: `${v.color}66`, color: v.color, background: `${v.color}14` }}>
+                <span className={`verdict verdict-${link.verdict in VERDICT ? link.verdict : 'unverified'}`}>
                   {v.label}
                 </span>
               </div>
@@ -68,7 +68,7 @@ export default function LinkChecks({ links = [] }) {
               )}
 
               {link.content_inspection && (link.content_inspection.title || link.content_inspection.notes?.length > 0 || link.content_inspection.buyer_checks?.length > 0) && (
-                <div className="mt-3 rounded-lg border border-line/70 bg-black/20 p-3 text-sm">
+                <div className="mt-3 rounded-lg border border-line bg-surface p-3 text-sm">
                   <p className="font-medium">Destination content cues (safe fetch, no JS)</p>
                   {link.content_inspection.title && <p className="mt-1 text-muted">Page title: {link.content_inspection.title}</p>}
                   {link.content_inspection.listing_title && <p className="mt-1 text-muted">Listing: {link.content_inspection.listing_title}</p>}

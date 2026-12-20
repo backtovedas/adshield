@@ -85,7 +85,7 @@ export default function Advisory({ advisory, level }) {
             {advisory.verify_before_payment.map((item) => (
               <li key={item}>
                 <label className="flex cursor-pointer gap-3">
-                  <input type="checkbox" className="peer mt-1 size-4 shrink-0 accent-violet" />
+                  <input type="checkbox" className="peer mt-1 size-4 shrink-0 accent-accent" />
                   <span className="peer-checked:text-muted peer-checked:line-through">{item}</span>
                 </label>
               </li>
@@ -103,7 +103,7 @@ export default function Advisory({ advisory, level }) {
         </div>
       </div>
 
-      <div className="mt-7 rounded-xl border-l-4 bg-black/25 px-5 py-4" style={{ borderColor: RISK[level].color }}>
+      <div className="sunken mt-7 rounded-none border-l-4 px-5 py-4" style={{ borderLeftColor: RISK[level].color }}>
         <h3 className="text-lg font-bold">Final recommendation: {final.action}</h3>
         <p className="mt-1 text-soft">{final.text}</p>
       </div>

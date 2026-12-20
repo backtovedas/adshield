@@ -38,7 +38,7 @@ export default function FindingDetail({ finding, signal }) {
       <div className="flex flex-wrap items-center gap-2">
         <SeverityBadge severity={finding.severity} />
         <span className="rounded-full border border-line px-2.5 py-0.5 text-xs text-soft">{STATUS[finding.status]}</span>
-        {finding.source === 'ai' && <span className="rounded-full border border-violet/60 px-2.5 py-0.5 text-xs text-[#c5b6ff]">Found by AI</span>}
+        {finding.source === 'ai' && <span className="badge-ai inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold">Found by AI</span>}
       </div>
       {/* Whole-ad findings already arrive as quoted phrases joined with "+". */}
       <p className="mt-3 font-display text-lg font-bold break-words">{finding.start === null ? finding.phrase : `“${finding.phrase}”`}</p>

@@ -13,7 +13,7 @@ import { api } from '../services/api.js'
 const MAX_TEXT = 10000
 const MAX_FILE_MB = 8
 const TYPES = ['image/png', 'image/jpeg', 'image/webp']
-const PLACEHOLDER = 'Paste the ad here, for example:\n\n🔥 MEGA SALE! 90% OFF. Was ₹9,999, now only ₹999!\nOnly 2 left. Offer ends in 5 minutes. 100% guaranteed results.'
+const PLACEHOLDER = 'Paste the ad here, for example:\n\nMEGA SALE! 90% OFF. Was ₹9,999, now only ₹999!\nOnly 2 left. Offer ends in 5 minutes. 100% guaranteed results.'
 const EXAMPLES = ['banners/flash-sale.png', 'banners/miracle-cream.png', 'banners/honest-sale.png']
 
 export default function AuditPage() {
@@ -116,7 +116,7 @@ export default function AuditPage() {
   return (
     <div className="space-y-6">
       <Card>
-        <div role="tablist" aria-label="Input type" className="inline-flex rounded-xl bg-black/30 p-1">
+        <div role="tablist" aria-label="Input type" className="inline-flex rounded-[10px] border border-line bg-sunken p-1">
           {[
             { id: 'text', label: 'Paste text', icon: FileText },
             { id: 'image', label: 'Upload image', icon: ImagePlus },
@@ -126,7 +126,7 @@ export default function AuditPage() {
               type="button"
               role="tab"
               aria-selected={tab === id}
-              className={`flex items-center gap-2 rounded-[9px] px-4 py-2 text-sm font-semibold ${tab === id ? 'bg-white/12 text-white' : 'text-muted hover:text-text'}`}
+              className={`flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold ${tab === id ? 'bg-surface text-text shadow-sm' : 'text-muted hover:text-text'}`}
               onClick={() => {
                 setTab(id)
                 reset()
@@ -151,7 +151,7 @@ export default function AuditPage() {
                 maxLength={MAX_TEXT}
                 rows={8}
                 placeholder={PLACEHOLDER}
-                className="w-full resize-y rounded-xl border border-line bg-black/30 p-4 leading-relaxed placeholder:text-muted/70 focus:border-violet focus:outline-none"
+                className="field w-full resize-y p-4 leading-relaxed"
               />
               <p className="text-right text-xs text-muted">
                 {text.length.toLocaleString()} / {MAX_TEXT.toLocaleString()}
@@ -170,7 +170,7 @@ export default function AuditPage() {
                   setDragging(false)
                   chooseFile(event.dataTransfer.files[0])
                 }}
-                className={`rounded-xl border-2 border-dashed p-5 text-center ${dragging ? 'border-violet bg-violet/10' : 'border-line bg-black/20'}`}
+                className={`rounded-[10px] border-2 border-dashed p-5 text-center ${dragging ? 'border-accent bg-accent-soft' : 'border-line bg-sunken'}`}
               >
                 {preview ? (
                   <div className="relative inline-block">
@@ -181,7 +181,7 @@ export default function AuditPage() {
                         setFile(null)
                         reset()
                       }}
-                      className="absolute top-2 right-2 rounded-full bg-black/75 p-1.5"
+                      className="absolute top-2 right-2 rounded-full border border-line bg-surface p-1.5 shadow-sm"
                       aria-label="Remove image"
                     >
                       <X className="size-4" />
@@ -208,7 +208,7 @@ export default function AuditPage() {
               <p className="mt-3 flex flex-wrap items-center gap-2 text-sm text-muted">
                 Or try an example:
                 {EXAMPLES.map((path) => (
-                  <button key={path} type="button" className="rounded-full border border-line px-3 py-1 text-soft hover:bg-white/10" onClick={() => chooseExample(path)}>
+                  <button key={path} type="button" className="rounded-full border border-line bg-surface px-3 py-1 text-soft hover:bg-sunken" onClick={() => chooseExample(path)}>
                     {path.split('/').pop().replace('.png', '').replace('-', ' ')}
                   </button>
                 ))}
@@ -238,7 +238,7 @@ export default function AuditPage() {
             </div>
             <button type="submit" className="btn btn-primary w-full !px-7 !py-3 text-base sm:w-auto" disabled={!ready || busy}>
               <ScanSearch className="size-5" aria-hidden />
-              Audit Content
+              Run audit
             </button>
           </div>
         </form>
@@ -249,7 +249,7 @@ export default function AuditPage() {
         {status === 'error' && <ErrorBanner message={error} />}
         {status === 'done' && (
           <>
-            <p role="status" className="mb-3 text-sm text-clear">
+            <p role="status" className="mb-3 text-sm font-medium text-clear">
               Audit complete and saved to history.
             </p>
             <AuditReport key={result.id} result={result} onEditText={editText} />

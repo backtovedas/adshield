@@ -32,7 +32,7 @@ export default function LinkChecker() {
       <h2 className="text-xl font-bold">Check a suspicious link</h2>
       <p className="mt-1 text-sm text-soft">Paste a URL to check red flags, redirects, reputation (if configured), and optional safe content cues. This does not prove authenticity.</p>
       <form onSubmit={submit} className="mt-4 flex flex-col gap-3 sm:flex-row">
-        <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://example.com/login" className="min-w-0 flex-1 rounded-xl border border-line bg-black/30 px-4 py-2.5 focus:border-violet focus:outline-none" />
+        <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://example.com/login" className="field min-w-0 flex-1 px-4 py-2.5" />
         <button type="submit" className="btn btn-primary" disabled={loading || !url.trim()}>{loading ? 'Checking...' : 'Check link'}</button>
       </form>
       <div className="mt-3 space-y-2 text-sm text-soft">

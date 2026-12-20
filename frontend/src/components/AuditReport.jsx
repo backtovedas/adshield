@@ -33,7 +33,7 @@ export default function AuditReport({ result, onEditText }) {
   }
 
   const textPanel = (
-    <div className="min-w-0 rounded-xl bg-black/25 p-4 sm:p-5">
+    <div className="sunken min-w-0 p-4 sm:p-5">
       {ocr && <h3 className="mb-2 text-sm font-semibold text-muted">Extracted text</h3>}
       <HighlightedText segments={result.segments} selected={selected} onSelect={setSelected} />
       {adLevel.length > 0 && (
@@ -60,7 +60,7 @@ export default function AuditReport({ result, onEditText }) {
   const detailPanel = (
     <div
       ref={detailRef}
-      className="scroll-mt-20 rounded-xl border border-line p-4 sm:p-5"
+      className="scroll-mt-20 rounded-[10px] border border-line bg-surface p-4 sm:p-5"
       style={{ borderTopColor: SEVERITY[finding?.severity ?? 'clear'].color, borderTopWidth: 3 }}
     >
       <FindingDetail finding={finding} signal={signal} />
@@ -70,7 +70,7 @@ export default function AuditReport({ result, onEditText }) {
   return (
     <motion.div className="space-y-6" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
       {result.notice && (
-        <div role="alert" className="flex gap-3 rounded-xl border border-medium/50 bg-medium/12 px-4 py-3">
+        <div role="alert" className="notice flex gap-3 rounded-[10px] border px-4 py-3">
           <TriangleAlert className="mt-0.5 size-5 shrink-0 text-medium" aria-hidden />
           <p>{result.notice}</p>
         </div>
@@ -89,8 +89,8 @@ export default function AuditReport({ result, onEditText }) {
       </Card>
 
       {(ai.message || ai.used) && (
-        <div className="flex gap-3 rounded-xl border border-violet/40 bg-violet/10 px-4 py-3 text-sm">
-          <Info className="mt-0.5 size-4 shrink-0 text-[#c5b6ff]" aria-hidden />
+        <div className="ai-note flex gap-3 rounded-[10px] border px-4 py-3 text-sm">
+          <Info className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden />
           <p>
             {ai.message ??
               `AI analysis by ${ai.model} added ${ai.added} and expanded ${ai.enriched} finding(s)` +

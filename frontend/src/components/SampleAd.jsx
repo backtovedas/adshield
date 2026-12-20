@@ -7,9 +7,9 @@ import { RiskBadge } from './ui.jsx'
 export default function SampleAd({ sample }) {
   const [headline, ...rest] = sample.text.split('\n')
   return (
-    <article className="glass flex flex-col p-3">
-      <div className="flex-1 rounded-lg bg-[#f7f8ff] p-4 text-[#151a38]">
-        <p className="font-display text-xl leading-tight font-extrabold break-words" style={{ fontStretch: '80%' }}>
+    <article className="panel flex flex-col p-3">
+      <div className="flex-1 rounded-lg border border-line bg-[#fffdf8] p-4 text-ink">
+        <p className="font-display text-xl leading-tight font-semibold break-words">
           {headline}
         </p>
         <p className="mt-2 text-sm leading-relaxed whitespace-pre-line">{rest.join('\n')}</p>

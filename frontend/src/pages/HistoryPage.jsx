@@ -38,7 +38,7 @@ export default function HistoryPage() {
             key={filter.label}
             type="button"
             aria-pressed={risk === filter.value}
-            className={`rounded-full border px-3.5 py-1.5 text-sm font-medium ${risk === filter.value ? 'border-violet bg-violet/25 text-white' : 'border-line text-soft hover:bg-white/5'}`}
+            className={`rounded-full border px-3.5 py-1.5 text-sm font-medium ${risk === filter.value ? 'border-accent bg-accent-soft text-accent' : 'border-line bg-surface text-soft hover:bg-sunken'}`}
             onClick={() => {
               setRisk(filter.value)
               setLimit(PAGE)
@@ -56,7 +56,7 @@ export default function HistoryPage() {
         {data && data.items.length === 0 && (
           <p className="py-10 text-center text-soft">
             {risk ? 'No audits at this risk level. ' : 'No audits yet. '}
-            <Link to="/app/audit" className="font-semibold text-[#b7a6ff] underline">
+            <Link to="/app/audit" className="font-semibold text-accent underline">
               Audit an ad
             </Link>
           </p>

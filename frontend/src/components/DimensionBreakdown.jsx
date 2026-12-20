@@ -9,11 +9,11 @@ export default function DimensionBreakdown({ score }) {
   return (
     <Card>
       <h2 className="text-xl font-bold">How the score was calculated</h2>
-      <p className="mt-2 rounded-lg bg-black/25 px-3 py-2 text-sm text-soft">
+      <p className="sunken mt-2 px-3 py-2 text-sm text-soft">
         100 {formula}
         {score.ceiling && ` − ${formatPoints(score.ceiling.deduction)} (critical-claim limit)`} = <strong className="text-text">{score.trust_score}</strong>
       </p>
-      {score.ceiling && <p className="mt-2 text-sm text-[#ff9fb3]">{score.ceiling.reason}</p>}
+      {score.ceiling && <p className="mt-2 text-sm font-medium text-high">{score.ceiling.reason}</p>}
 
       <ul className="mt-4 divide-y divide-line">
         {score.dimensions.map((dimension) => (
@@ -25,7 +25,7 @@ export default function DimensionBreakdown({ score }) {
               </p>
             </div>
             <div className="mt-2 flex items-center gap-3">
-              <div className="h-2 flex-1 overflow-hidden rounded-full bg-white/10">
+              <div className="h-2 flex-1 overflow-hidden rounded-full" style={{ background: 'var(--color-track)' }}>
                 <div className="h-full rounded-full" style={{ width: `${dimension.score}%`, minWidth: '0.5rem', background: RISK[riskFromScore(dimension.score)].color }} />
               </div>
               <span className="w-16 text-right text-sm font-semibold tabular-nums">{dimension.score}/100</span>

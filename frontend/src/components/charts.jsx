@@ -2,14 +2,20 @@ import { Bar, BarChart, CartesianGrid, Cell, LabelList, Line, LineChart, Referen
 
 import { DIMENSION_NAMES, RISK } from '../utils/risk.js'
 
-const SERIES = '#7c83ff'
-const AXIS = { stroke: '#3a4273', tick: { fill: '#a9b1d6', fontSize: 12 }, tickLine: false }
-const GRID = { stroke: 'rgb(163 172 255 / 0.12)' }
+const SERIES = 'var(--color-accent)'
+const AXIS = { stroke: 'var(--color-line)', tick: { fill: 'var(--color-muted)', fontSize: 12 }, tickLine: false }
+const GRID = { stroke: 'var(--color-line)' }
 const TOOLTIP = {
-  contentStyle: { background: '#161f45', border: '1px solid rgb(163 172 255 / 0.3)', borderRadius: 10, color: '#eef0ff' },
-  labelStyle: { color: '#eef0ff', fontWeight: 600 },
-  itemStyle: { color: '#eef0ff' },
-  cursor: { fill: 'rgb(255 255 255 / 0.05)' },
+  contentStyle: {
+    background: 'var(--color-surface)',
+    border: '1px solid var(--color-line)',
+    borderRadius: 10,
+    color: 'var(--color-text)',
+    boxShadow: '0 8px 24px rgb(0 0 0 / 0.10)',
+  },
+  labelStyle: { color: 'var(--color-text)', fontWeight: 600 },
+  itemStyle: { color: 'var(--color-text)' },
+  cursor: { fill: 'color-mix(in srgb, var(--color-accent) 8%, transparent)' },
 }
 
 export function RiskDistribution({ stats }) {
@@ -25,7 +31,7 @@ export function RiskDistribution({ stats }) {
           {data.map((entry) => (
             <Cell key={entry.name} fill={entry.color} />
           ))}
-          <LabelList dataKey="value" position="top" fill="#eef0ff" fontSize={13} />
+          <LabelList dataKey="value" position="top" fill="var(--color-text)" fontSize={13} />
         </Bar>
       </BarChart>
     </ResponsiveContainer>
@@ -46,7 +52,7 @@ export function CategoryRisk({ stats }) {
         <YAxis type="category" dataKey="name" width={128} axisLine={false} {...AXIS} />
         <Tooltip {...TOOLTIP} formatter={(value, _name, item) => [`${value} of 100 (${item.payload.issues} issues)`, 'Average risk']} />
         <Bar dataKey="risk" fill={SERIES} radius={[0, 4, 4, 0]} barSize={18}>
-          <LabelList dataKey="risk" position="right" fill="#eef0ff" fontSize={13} />
+          <LabelList dataKey="risk" position="right" fill="var(--color-text)" fontSize={13} />
         </Bar>
       </BarChart>
     </ResponsiveContainer>
@@ -61,10 +67,10 @@ export function ScoreTrend({ trend }) {
         <CartesianGrid vertical={false} {...GRID} />
         <XAxis dataKey="name" {...AXIS} />
         <YAxis domain={[0, 100]} ticks={[0, 25, 50, 80, 100]} axisLine={false} {...AXIS} />
-        <ReferenceLine y={80} stroke={RISK.low.chart} strokeOpacity={0.55} label={{ value: 'Low risk from 80', fill: '#a9b1d6', fontSize: 11, position: 'insideTopLeft' }} />
-        <ReferenceLine y={50} stroke={RISK.high.chart} strokeOpacity={0.55} label={{ value: 'High risk below 50', fill: '#a9b1d6', fontSize: 11, position: 'insideBottomLeft' }} />
-        <Tooltip {...TOOLTIP} cursor={{ stroke: '#a9b1d6', strokeWidth: 1 }} />
-        <Line dataKey="score" name="Trust score" stroke={SERIES} strokeWidth={2} dot={{ r: 4, fill: SERIES, stroke: '#111936', strokeWidth: 2 }} activeDot={{ r: 6 }} />
+        <ReferenceLine y={80} stroke={RISK.low.chart} strokeOpacity={0.55} label={{ value: 'Low risk from 80', fill: 'var(--color-muted)', fontSize: 11, position: 'insideTopLeft' }} />
+        <ReferenceLine y={50} stroke={RISK.high.chart} strokeOpacity={0.55} label={{ value: 'High risk below 50', fill: 'var(--color-muted)', fontSize: 11, position: 'insideBottomLeft' }} />
+        <Tooltip {...TOOLTIP} cursor={{ stroke: 'var(--color-muted)', strokeWidth: 1 }} />
+        <Line dataKey="score" name="Trust score" stroke={SERIES} strokeWidth={2} dot={{ r: 4, fill: SERIES, stroke: 'var(--color-surface)', strokeWidth: 2 }} activeDot={{ r: 6 }} />
       </LineChart>
     </ResponsiveContainer>
   )

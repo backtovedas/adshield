@@ -11,12 +11,12 @@ import { RISK } from '../utils/risk.js'
 
 function Stat({ label, value, icon: Icon, color }) {
   return (
-    <div className="glass p-4">
+    <div className="panel p-4">
       <div className="flex items-center justify-between gap-2 text-sm text-soft">
         {label}
         <Icon className="size-4 shrink-0" style={{ color }} aria-hidden />
       </div>
-      <p className="font-display mt-2 text-3xl font-extrabold">{value}</p>
+      <p className="font-display mt-2 text-3xl font-semibold tabular-nums">{value}</p>
     </div>
   )
 }
@@ -71,11 +71,11 @@ export default function DashboardPage() {
   return (
     <div className="space-y-6" aria-busy={loading}>
       <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-5">
-        <Stat label="Ads analysed" value={stats.total} icon={ListChecks} color="#7c83ff" />
+        <Stat label="Ads analysed" value={stats.total} icon={ListChecks} color="#1e57a8" />
         <Stat label="Low risk" value={stats.low} icon={ShieldCheck} color={RISK.low.color} />
         <Stat label="Medium risk" value={stats.medium} icon={TriangleAlert} color={RISK.medium.color} />
         <Stat label="High risk" value={stats.high} icon={OctagonAlert} color={RISK.high.color} />
-        <Stat label="Average trust score" value={stats.average_score} icon={Gauge} color="#7c83ff" />
+        <Stat label="Average trust score" value={stats.average_score} icon={Gauge} color="#1e57a8" />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
@@ -98,7 +98,7 @@ export default function DashboardPage() {
       <Card>
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-lg font-bold">Recent audits</h2>
-          <Link to="/app/history" className="text-sm font-semibold text-[#b7a6ff] hover:underline">
+          <Link to="/app/history" className="text-sm font-semibold text-accent hover:underline">
             View all
           </Link>
         </div>

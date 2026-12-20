@@ -6,6 +6,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useApi } from '../hooks/useApi.js'
 import { api } from '../services/api.js'
 import Logo from './Logo.jsx'
+import ThemeToggle from './ThemeToggle.jsx'
 
 const NAV = [
   { to: '/app/audit', label: 'Audit an ad', icon: ScanSearch },
@@ -31,8 +32,8 @@ function NavList({ onNavigate }) {
           className={({ isActive }) =>
             `flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-[0.93rem] font-medium transition-colors ${
               isActive || (pathname === '/app' && to === '/app/audit')
-                ? 'bg-gradient-to-r from-violet/35 to-blue/15 text-white'
-                : 'text-soft hover:bg-white/5 hover:text-white'
+                ? 'bg-accent-soft text-accent'
+                : 'text-soft hover:bg-sunken hover:text-text'
             }`
           }
         >
@@ -50,7 +51,7 @@ function AiStatus() {
   const on = data?.ai.available
   return (
     <span
-      className="hidden items-center gap-2 rounded-full border border-line px-3 py-1 text-xs text-soft sm:inline-flex"
+      className="hidden items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-xs text-soft sm:inline-flex"
       title={error ?? (on ? `Model: ${data.ai.model}` : 'Add GEMINI_API_KEY in backend/.env to switch AI on')}
     >
       <span className={`size-2 rounded-full ${error ? 'bg-high' : on ? 'bg-clear' : 'bg-blue'}`} aria-hidden />
@@ -65,7 +66,7 @@ export default function AppLayout() {
 
   return (
     <div className="min-h-screen lg:pl-64">
-      <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col gap-8 border-r border-line bg-panel/60 p-5 backdrop-blur-xl lg:flex">
+      <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col gap-8 border-r border-line bg-surface p-5 lg:flex">
         <Logo />
         <NavList />
         <p className="mt-auto text-xs leading-relaxed text-muted">
@@ -76,14 +77,14 @@ export default function AppLayout() {
       <AnimatePresence>
         {open && (
           <motion.div
-            className="fixed inset-0 z-40 bg-black/60 lg:hidden"
+            className="fixed inset-0 z-40 bg-ink/30 lg:hidden"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setOpen(false)}
           >
             <motion.div
-              className="flex h-full w-72 max-w-[85vw] flex-col gap-8 border-r border-line bg-panel p-5"
+              className="flex h-full w-72 max-w-[85vw] flex-col gap-8 border-r border-line bg-surface p-5"
               initial={{ x: -300 }}
               animate={{ x: 0 }}
               exit={{ x: -300 }}
@@ -102,12 +103,13 @@ export default function AppLayout() {
         )}
       </AnimatePresence>
 
-      <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-line bg-ink/80 px-4 py-3 backdrop-blur-xl sm:px-8">
+      <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-line bg-surface px-4 py-3 sm:px-8">
         <button type="button" className="p-1 lg:hidden" onClick={() => setOpen(true)} aria-label="Open menu">
           <Menu className="size-6" />
         </button>
         <h1 className="min-w-0 flex-1 truncate text-xl font-bold">{titleFor(pathname)}</h1>
         <AiStatus />
+        <ThemeToggle />
         <Link to="/app/audit" state={{ fresh: Date.now() }} className="btn btn-ghost !py-2">
           <Plus className="size-4" aria-hidden />
           New audit

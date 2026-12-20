@@ -9,7 +9,7 @@ function DeleteButton({ onConfirm, title }) {
   const [asking, setAsking] = useState(false)
   if (!asking) {
     return (
-      <button type="button" className="rounded-lg p-2 text-muted hover:bg-white/10 hover:text-high" onClick={() => setAsking(true)} aria-label={`Delete audit: ${title}`}>
+      <button type="button" className="rounded-lg p-2 text-muted hover:bg-sunken hover:text-high" onClick={() => setAsking(true)} aria-label={`Delete audit: ${title}`}>
         <Trash2 className="size-4" />
       </button>
     )
@@ -34,7 +34,7 @@ export default function HistoryTable({ items, onDelete }) {
         return (
           <li key={item.id} className="flex items-center gap-3 py-3">
             <Icon className="size-4 shrink-0 text-muted" aria-label={item.source_type === 'image' ? 'Image audit' : 'Text audit'} />
-            <Link to={`/app/audits/${item.id}`} className="min-w-0 flex-1 rounded hover:text-white">
+            <Link to={`/app/audits/${item.id}`} className="min-w-0 flex-1 rounded hover:text-accent">
               <span className="block truncate font-medium">{item.title}</span>
               <span className="block text-xs text-muted">
                 {formatDate(item.created_at)}, {item.findings_count} to check{item.ai_used && ', AI assisted'}

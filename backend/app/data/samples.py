@@ -49,7 +49,7 @@ SAMPLES = [
         "description": "Ticking clock and scarcity messages, one plain price.",
         "expected_risk": "medium",
         "text": (
-            "⚡ FLASH DEAL ⚡ Offer expires in 00:04:59!\n"
+            "FLASH DEAL — Offer expires in 00:04:59!\n"
             "Only 2 left in stock! Last chance to buy.\n"
             "Hurry, hurry - selling fast! Don't miss out!\n"
             "SoundPod wireless earbuds at ₹499."

@@ -9,7 +9,7 @@ export default function ScoreRing({ score, level }) {
   return (
     <div className="relative size-44 shrink-0" role="img" aria-label={`Trust score ${score} out of 100, ${RISK[level].label}`}>
       <svg viewBox="0 0 176 176" className="size-full -rotate-90">
-        <circle cx="88" cy="88" r={RADIUS} fill="none" stroke="rgb(255 255 255 / 0.09)" strokeWidth="13" />
+        <circle cx="88" cy="88" r={RADIUS} fill="none" stroke="var(--color-track)" strokeWidth="13" />
         <motion.circle
           cx="88"
           cy="88"
@@ -26,7 +26,7 @@ export default function ScoreRing({ score, level }) {
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="font-display text-5xl leading-none font-extrabold">{score}</span>
+        <span className="font-display text-5xl leading-none font-semibold tabular-nums">{score}</span>
         <span className="mt-1 text-sm text-muted">out of 100</span>
       </div>
     </div>

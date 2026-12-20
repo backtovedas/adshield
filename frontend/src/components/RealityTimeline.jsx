@@ -5,8 +5,8 @@ import { Card, SeverityBadge } from './ui.jsx'
 function TrustMeter({ score, lost }) {
   return (
     <div className="flex items-center gap-2" title={`Trust score after this step: ${score}`}>
-      <div aria-hidden className="relative h-1.5 w-28 overflow-hidden rounded-full bg-white/10 sm:w-40">
-        <div className="absolute inset-y-0 bg-white/40" style={{ left: `${score}%`, width: `${lost}%` }} />
+      <div aria-hidden className="relative h-1.5 w-28 overflow-hidden rounded-full sm:w-40" style={{ background: 'var(--color-track)' }}>
+        <div className="absolute inset-y-0" style={{ background: 'var(--color-skeleton)', left: `${score}%`, width: `${lost}%` }} />
         <div className="absolute inset-y-0 left-0" style={{ width: `${score}%`, background: RISK[riskFromScore(score)].color }} />
       </div>
       <span className="w-8 text-right text-sm font-semibold tabular-nums">{score}</span>

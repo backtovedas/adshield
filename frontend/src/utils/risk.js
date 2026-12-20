@@ -1,15 +1,15 @@
 // One vocabulary for risk colours and labels across the app.
 export const RISK = {
-  low: { label: 'Low Risk', color: '#22c55e', chart: '#14a96a', badge: 'bg-clear/15 text-[#7ee2a3] border-clear/40' },
-  medium: { label: 'Medium Risk', color: '#f97316', chart: '#d98a10', badge: 'bg-medium/15 text-[#ffb47a] border-medium/40' },
-  high: { label: 'High Risk', color: '#f0436a', chart: '#e5446d', badge: 'bg-high/15 text-[#ff9fb3] border-high/45' },
+  low: { label: 'Low Risk', color: 'var(--risk-low)', chart: 'var(--risk-low)', badge: 'badge-low' },
+  medium: { label: 'Medium Risk', color: 'var(--risk-medium)', chart: 'var(--risk-medium)', badge: 'badge-medium' },
+  high: { label: 'High Risk', color: 'var(--risk-high)', chart: 'var(--risk-high)', badge: 'badge-high' },
 }
 
 export const SEVERITY = {
-  high: { label: 'High risk', color: '#f0436a', badge: RISK.high.badge },
-  medium: { label: 'Medium risk', color: '#f97316', badge: RISK.medium.badge },
-  verify: { label: 'Needs verification', color: '#facc15', badge: 'bg-verify/12 text-[#fbe27a] border-verify/40' },
-  clear: { label: 'No concern found', color: '#22c55e', badge: RISK.low.badge },
+  high: { label: 'High risk', color: 'var(--risk-high)', badge: 'badge-high' },
+  medium: { label: 'Medium risk', color: 'var(--risk-medium)', badge: 'badge-medium' },
+  verify: { label: 'Needs verification', color: 'var(--risk-verify)', badge: 'badge-verify' },
+  clear: { label: 'No concern found', color: 'var(--risk-low)', badge: 'badge-clear' },
 }
 
 export const STATUS = { suspicious: 'Suspicious', unverified: 'Unverified' }

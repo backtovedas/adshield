@@ -3,7 +3,7 @@ import { CircleAlert, LoaderCircle } from 'lucide-react'
 import { RISK, SEVERITY } from '../utils/risk.js'
 
 export function Card({ className = '', ...props }) {
-  return <section className={`glass p-5 sm:p-6 ${className}`} {...props} />
+  return <section className={`panel p-5 sm:p-6 ${className}`} {...props} />
 }
 
 export function RiskBadge({ level }) {
@@ -29,7 +29,7 @@ export function Spinner({ label = 'Loading' }) {
 
 export function ErrorBanner({ message, onRetry }) {
   return (
-    <div role="alert" className="flex flex-wrap items-center gap-3 rounded-xl border border-high/45 bg-high/12 px-4 py-3 text-sm">
+    <div role="alert" className="error-banner flex flex-wrap items-center gap-3 rounded-[10px] border px-4 py-3 text-sm">
       <CircleAlert className="size-5 shrink-0 text-high" aria-hidden />
       <p className="min-w-0 flex-1">{message}</p>
       {onRetry && (
@@ -47,7 +47,7 @@ export function Toggle({ checked, onChange, disabled, label, hint }) {
       <input type="checkbox" className="peer sr-only" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />
       <span
         aria-hidden
-        className="relative mt-0.5 h-5 w-9 shrink-0 rounded-full bg-white/15 transition-colors after:absolute after:top-0.5 after:left-0.5 after:size-4 after:rounded-full after:bg-white after:transition-transform peer-checked:bg-violet peer-checked:after:translate-x-4 peer-focus-visible:outline-2 peer-focus-visible:outline-[#a48bff]"
+        className="toggle-track relative mt-0.5 h-5 w-9 shrink-0 rounded-full border transition-colors after:absolute after:top-0.5 after:left-0.5 after:size-4 after:rounded-full after:shadow-sm after:transition-transform peer-checked:after:translate-x-4 peer-focus-visible:outline-2 peer-focus-visible:outline-accent"
       />
       <span className="text-sm">
         <span className="font-semibold">{label}</span>
