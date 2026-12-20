@@ -124,20 +124,56 @@ means no pattern matched; it does not verify the claims.
 
 ## Architecture
 
-```
- Browser (React)
-    |  REST /api
-    v
- FastAPI routes ----> OCR service (images only)
-    |                        |
-    v                        v
- Audit service <--------- ad text
-    |-- Rule engine ........ detector + price analyzer      (always runs)
-    |-- AI service ......... Gemini provider + safe merge   (optional)
-    |-- Trust score ........ weighted, explainable
-    |-- Timeline, highlighter, advisory
-    v
- SQLite (audit history, sample ads) + uploaded images
+```mermaid
+flowchart TB
+    user["Shopper / reviewer"]
+
+    subgraph client["Client"]
+        fe["React + Vite frontend<br/>GitHub Pages or FastAPI static dist"]
+    end
+
+    subgraph backend["Backend"]
+        api["FastAPI routes<br/>/api/audit, /api/links, /api/history"]
+        audit["Audit service"]
+        ocr["OCR service<br/>RapidOCR / ONNX"]
+        rules["Rule engine<br/>price, urgency, quality<br/>marketplace chat-fraud rules"]
+        links["Link inspection service<br/>SSRF-safe fetch + URL red flags"]
+        ai["AI service<br/>Gemini provider + safe merge"]
+        score["Trust score<br/>weighted + explainable"]
+        output["Findings, highlights, timeline, advisory"]
+        db[("SQLite<br/>history, samples, uploads")]
+    end
+
+    subgraph external["External services"]
+        gemini["Gemini Interactions API<br/>text, image, URL context"]
+        gsb["Optional Google Safe Browsing"]
+    end
+
+    env["Environment variables / secrets<br/>GEMINI_API_KEY, CORS_ORIGINS, LINK_*"] -.-> api
+
+    user --> fe
+    fe -->|"REST /api via VITE_API_URL"| api
+
+    api --> audit
+    api --> links
+    api --> db
+
+    audit --> ocr
+    ocr -->|"extracted text"| audit
+    audit --> rules
+    audit --> ai
+    audit --> score
+
+    links -->|"redirects + HTML cues"| gemini
+    links --> gsb
+    links --> score
+
+    ai -->|"optional, schema-validated"| gemini
+    ai --> score
+
+    rules --> score
+    score --> output
+    output --> db
 ```
 
 ### Folder structure
