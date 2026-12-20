@@ -11,58 +11,57 @@ It works with **no API key and no internet**. Google Gemini can be switched on a
 
 ## Quick start
 
-You need **Python 3.11, 3.12 or 3.13**, and **Node.js 22.12+** (20.19+ also works) to build the web app once.
-The built app is not kept in version control, so after cloning, build it first:
+You need **Python 3.11+** and **Node.js 22.12+** (20.19+ also works) to build the frontend once.
+
+### 1) Build frontend (once)
 
 ```bash
 cd frontend
 npm install
 npm run build
+cd ..
 ```
 
-On Windows use `npm.cmd`. Then start the backend, which serves the built app.
-Installing needs internet and about 1 GB of free disk space. Run the commands from the repository root (the folder containing this README).
+### 2) Run backend
 
-### Windows (PowerShell)
-
-```powershell
-cd backend
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install --upgrade pip
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m uvicorn app.main:app --port 8000
-```
-
-These commands call the virtual environment's Python directly, so the PowerShell execution policy does not get in the way.
-
-### macOS and Linux
-
+**macOS / Linux**
 ```bash
 cd backend
 python3 -m venv .venv
-.venv/bin/python -m pip install --upgrade pip
-.venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python -m uvicorn app.main:app --port 8000
+source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env   # then add your GEMINI_API_KEY in backend/.env (optional)
+uvicorn app.main:app --port 8000
 ```
 
-Open **http://localhost:8000**. Stop the server with `Ctrl+C`. Next time, only the last command is needed.
-
-## Work on the frontend
-
-This needs **Node.js 22.12 or newer** (20.19+ also works).
-
-Keep the backend running, then in a second terminal:
-
+**Windows (PowerShell)**
 ```powershell
-cd frontend
-npm.cmd install
-npm.cmd run dev
+cd backend
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+Copy-Item .env.example .env   # then add your GEMINI_API_KEY in backend/.env (optional)
+uvicorn app.main:app --port 8000
 ```
 
-On macOS or Linux, type `npm` instead of `npm.cmd`. Open **http://localhost:5173**; changes appear immediately and `/api`
-is forwarded to port 8000. Add `--reload` to the uvicorn command to reload the backend on changes too.
+Open **http://localhost:8000**. Stop with `Ctrl+C`.
 
-When you are done, run `npm.cmd run build` so that port 8000 serves your new version.
+Next time:
+```bash
+cd backend
+source .venv/bin/activate      # Windows: .\.venv\Scripts\Activate.ps1
+uvicorn app.main:app --port 8000
+```
+
+## Frontend dev (optional)
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open **http://localhost:5173** (`/api` proxies to `:8000`). After changes, run `npm run build`.
 
 ## Turn on Gemini (optional)
 
