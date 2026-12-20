@@ -13,6 +13,8 @@ MAX_TEXT_LENGTH = 10_000
 class TextAuditRequest(BaseModel):
     text: str = Field(..., max_length=MAX_TEXT_LENGTH)
     use_ai: bool = False
+    check_links: bool = True
+    inspect_link_content: bool = False
 
     @field_validator("text")
     @classmethod

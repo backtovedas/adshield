@@ -101,6 +101,7 @@ means no pattern matched; it does not verify the claims.
 ## Features
 
 - Text audit and image audit (PNG, JPG, JPEG, WEBP) with on-device OCR
+- Link checks: URL red flags, safe redirect/final-URL resolution, optional Google Safe Browsing reputation, optional safe content inspection (no JS)
 - Three risk dimensions: price and discount, scarcity and urgency, quality and guarantee
 - Discount arithmetic check (old price, new price and claimed percentage must agree)
 - Colour and underline highlighting: red high, orange medium, yellow needs verification, green no concern found
@@ -234,6 +235,12 @@ teaches the pattern, so people can recognise it in the next one.
 | `DATABASE_PATH` | `data/adshield.db` | SQLite file; images are stored beside it in `uploads/` |
 | `MAX_UPLOAD_MB` | `8` | Largest image accepted |
 | `CORS_ORIGINS` | localhost:5173 | Allowed browser origins if the frontend is hosted elsewhere |
+| `LINK_INTEL_PROVIDER` | `none` | Optional link reputation provider (`google_safe_browsing` or `none`) |
+| `GOOGLE_SAFE_BROWSING_API_KEY` | empty | API key for Google Safe Browsing (used only when provider is enabled) |
+| `LINK_CHECK_TIMEOUT_SECONDS` | `8` | Timeout for link checks |
+| `LINK_CHECK_MAX_URLS` | `5` | Max URLs checked per audit |
+| `LINK_CONTENT_INSPECTION` | `off` | Allow safe destination content inspection (`on`/`off`) |
+| `LINK_FETCH_CHECKS` | `off` | Enable safe redirect/final-URL checks during audits when provider/content inspection is not configured
 
 The frontend has one optional variable, `VITE_API_URL`, needed only when the API is on another origin.
 
@@ -251,6 +258,7 @@ Interactive docs are at **http://localhost:8000/docs** while the server runs.
 | DELETE | `/api/audit/{audit_id}` | Delete an audit and its image |
 | GET | `/api/samples` | The sample ads |
 | GET | `/api/dashboard/stats` | Totals, averages, category risk, trend |
+| POST | `/api/links/check` | Check a suspicious URL (red flags, redirect/final URL, optional reputation/content cues) |
 | GET | `/api/health` | Server status, rule count, whether AI is available |
 
 Errors come back as `{"detail": "readable message"}` with status 400, 404, 413, 415, 422 or 503.
@@ -344,7 +352,7 @@ python -m pytest backend/tests -q
 ## Limitations
 
 - It judges how an ad is worded. It cannot check real prices, stock levels, certificates or product performance.
-- **Links/URLs are not fully verified.** The app flags visible URL red flags (HTTP, IP/shortened/punycode/lookalike domains, suspicious paths, etc.) but does **not** open links, browse destinations, or confirm website ownership/authenticity. Treat link authenticity as unverified unless you confirm the official domain yourself.
+- **Link authenticity is evidence-based, not guaranteed.** The app flags URL red flags, can resolve redirects/final URL, can use reputation lookup (e.g. Google Safe Browsing when configured), and can optionally inspect destination content cues in safe mode (no JS). It still **cannot prove a site is authentic/owned by a brand**. "No known threat" is not proof of safety.
 - Rules cover English and a few Hinglish phrases. Ads mostly in other scripts are refused unless AI is on.
 - OCR can misread decorative fonts. Use "Edit text and audit again" to correct it.
 - Purely visual tricks, such as a countdown graphic, need the AI vision option.
