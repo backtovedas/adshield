@@ -74,6 +74,8 @@ Rules:
 - You cannot browse or verify anything. Never call a claim false, fake or illegal.
   Use status "unverified" for claims that need evidence and "suspicious" for wording that follows a manipulative pattern.
 - Missing evidence is not proof of deception. Do not report ordinary, clearly stated terms.
+- If the ad contains a URL, phone number, QR-code instruction, or asks the user to open a link, flag it when risky.
+  Do NOT claim the link/website is authentic or safe. You may only point out visible red flags in the URL/text and mark authenticity as unverified unless concrete evidence is provided in the input.
 - If nothing needs attention, return an empty findings list.
 - Use simple language an ordinary shopper understands.
 - Never identify any real person from an image."""

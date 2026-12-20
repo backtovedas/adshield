@@ -344,6 +344,7 @@ python -m pytest backend/tests -q
 ## Limitations
 
 - It judges how an ad is worded. It cannot check real prices, stock levels, certificates or product performance.
+- **Links/URLs are not fully verified.** The app flags visible URL red flags (HTTP, IP/shortened/punycode/lookalike domains, suspicious paths, etc.) but does **not** open links, browse destinations, or confirm website ownership/authenticity. Treat link authenticity as unverified unless you confirm the official domain yourself.
 - Rules cover English and a few Hinglish phrases. Ads mostly in other scripts are refused unless AI is on.
 - OCR can misread decorative fonts. Use "Edit text and audit again" to correct it.
 - Purely visual tricks, such as a countdown graphic, need the AI vision option.

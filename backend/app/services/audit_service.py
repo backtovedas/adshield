@@ -76,5 +76,5 @@ async def run_audit(text: str, *, use_ai: bool = False, ocr: dict | None = None,
         segments=build_segments(text, findings, signals), timeline=build_timeline(findings),
         advisory=build_advisory(findings, score, notice), ai=info, notice=notice,
         ocr=_annotate_ocr(ocr, findings) if ocr is not None else None,
-        visual_observations=observations,
+        visual_observations=observations, link_checks=detection.link_checks,
     )

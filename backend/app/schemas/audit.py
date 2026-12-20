@@ -180,3 +180,4 @@ class AuditResult(BaseModel):
     notice: str | None = None
     visual_observations: list[str] = Field(default_factory=list)
     image_url: str | None = None
+    link_checks: list[LinkCheck] = Field(default_factory=list)
